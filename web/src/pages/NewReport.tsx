@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Search, Wand2, Upload, X, Loader2, FileCheck2, ChevronLeft,
+  Search, Wand2, Upload, X, Loader2, FileCheck2, ChevronLeft, Plus,
 } from "lucide-react";
+import { RegisterPatientDrawer } from "../components/RegisterPatientDrawer";
 import { AppShell } from "../app/AppShell";
 import {
   searchPatients, listDoctors, listUsgTemplates,
@@ -376,6 +377,7 @@ function Calc({ label, value }: { label: string; value: string }) {
 
 function PatientPicker({ onPick }: { onPick: (p: Patient) => void }) {
   const [q, setQ] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { data, isFetching } = useQuery({
     queryKey: ["patient-pick", q],
     queryFn: async () => (await searchPatients({ query: q || undefined, limit: 20 })).data.results,
@@ -383,9 +385,14 @@ function PatientPicker({ onPick }: { onPick: (p: Patient) => void }) {
   });
   return (
     <div>
-      <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-faint)]" />
-        <input className="input pl-9" placeholder="Search by UHID, phone or name…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-faint)]" />
+          <input className="input pl-9" placeholder="Search by UHID, phone or name…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <button type="button" onClick={() => setDrawerOpen(true)} className="btn btn-secondary flex items-center gap-1.5 whitespace-nowrap">
+          <Plus size={15} /> New Patient
+        </button>
       </div>
       {q.length >= 1 && (
         <div className="mt-2 border border-[var(--color-border)] rounded-md divide-y divide-[var(--color-border)] max-h-64 overflow-y-auto">
@@ -399,9 +406,24 @@ function PatientPicker({ onPick }: { onPick: (p: Patient) => void }) {
               </button>
             ))
           ) : (
-            <div className="px-3 py-3 text-sm text-[var(--color-muted)]">No matches</div>
+            <div className="px-3 py-3 text-sm text-[var(--color-muted)] flex items-center justify-between">
+              <span>No matches found</span>
+              <button type="button" onClick={() => setDrawerOpen(true)} className="text-xs text-[var(--color-primary-600)] font-semibold hover:underline">
+                Register this patient?
+              </button>
+            </div>
           )}
         </div>
+      )}
+
+      {drawerOpen && (
+        <RegisterPatientDrawer
+          onClose={() => setDrawerOpen(false)}
+          onCreated={(newPatient) => {
+            setDrawerOpen(false);
+            if (newPatient) onPick(newPatient);
+          }}
+        />
       )}
     </div>
   );

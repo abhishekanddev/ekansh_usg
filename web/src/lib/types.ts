@@ -13,11 +13,14 @@ export interface Patient {
   email: string | null;
   address: string | null;
   payer_type: "cash" | "pmjay" | "tpa";
-  abha_id: string;
-  abha_address: string | null;
-  hospital_id: string;
-  registered_at: Timestamp;
-  active: boolean;
+  abha_id?: string | null;
+  abha_address?: string | null;
+  abha_kyc_level?: "full_kyc" | "mobile_only" | "unverified";
+  abha_verified?: boolean;
+  abha_verified_at?: Timestamp | null;
+  hospital_id?: string;
+  registered_at?: any;
+  active?: boolean;
 }
 
 export interface Doctor {
@@ -145,4 +148,27 @@ export interface UsgDashboardStats {
   draftCount: number;
   finalizedToday: number;
   totalReports: number;
+}
+
+// ---- ABHA profile (returned from ABDM APIs) ----
+export interface AbhaProfile {
+  abha_number: string;
+  abha_address: string;
+  name: string;
+  gender: string;
+  dob: string;
+  mobile: string;
+  kyc_status: string;
+  photo?: string;
+}
+
+// One ABHA account linked to a mobile (a mobile can be linked to up to ~6).
+export interface AbhaAccount {
+  abha_number: string;
+  abha_address: string;
+  name: string;
+  gender?: string;
+  dob?: string;
+  kyc_verified?: boolean;
+  photo?: string;
 }

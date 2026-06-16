@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search, FilePlus2 } from "lucide-react";
+import { Search, FilePlus2, Plus } from "lucide-react";
 import { AppShell } from "../app/AppShell";
 import { searchPatients } from "../lib/callables";
 import { formatDate } from "../lib/datetime";
+import { RegisterPatientDrawer } from "../components/RegisterPatientDrawer";
 
 export function Patients() {
   const [query, setQuery] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["patients", query],
     queryFn: async () => (await searchPatients({ query: query || undefined, limit: 50 })).data.results,
   });
@@ -21,13 +23,16 @@ export function Patients() {
     <AppShell>
       <div className="flex items-center justify-between mb-5">
         <h1 className="text-xl font-bold">Patients</h1>
+        <button onClick={() => setDrawerOpen(true)} className="btn btn-primary flex items-center gap-2">
+          <Plus size={16} /> New Patient
+        </button>
       </div>
 
       <div className="card p-0">
         <div className="flex items-center gap-3 p-4 border-b border-[var(--color-border)]">
           <div className="relative flex-1 max-w-sm">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-faint)]" />
-            <input className="input pl-9 w-full" placeholder="Search by UHID, phone or name…"
+            <input className="input pl-9 w-full" placeholder="Search by UHID, ABHA, phone or name…"
               value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>
@@ -76,6 +81,13 @@ export function Patients() {
           </table>
         </div>
       </div>
+
+      {drawerOpen && (
+        <RegisterPatientDrawer
+          onClose={() => setDrawerOpen(false)}
+          onCreated={() => { setDrawerOpen(false); refetch(); }}
+        />
+      )}
     </AppShell>
   );
 }

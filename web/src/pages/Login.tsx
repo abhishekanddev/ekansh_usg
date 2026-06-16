@@ -12,7 +12,14 @@ export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => {
+    const saved = sessionStorage.getItem("ekansh.authError");
+    if (saved) {
+      sessionStorage.removeItem("ekansh.authError");
+      return saved;
+    }
+    return null;
+  });
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent) {

@@ -3,6 +3,7 @@ import { functions as _functions, firebaseReady } from "./firebase";
 import type {
   Patient, Doctor, UsgReport, UsgTemplate, UsgScanType,
   FindingBlock, ObstetricData, UsgReportStatus, UsgVerifyResult, UsgDashboardStats,
+  AbhaProfile, AbhaAccount,
 } from "./types";
 
 if (!firebaseReady) {
@@ -56,10 +57,44 @@ export const createPatient = callable<
   { ok: true; patientId: string; uhid: string }
 >("createPatient");
 
+export const createDoctor = callable<
+  {
+    name: string;
+    specialty?: string;
+    qualification?: string;
+    registration_no?: string;
+    phone?: string;
+    email?: string;
+    department?: string;
+    consultation_fee?: number;
+  },
+  { ok: true; doctorId: string }
+>("createDoctor");
+
 export const listDoctors = callable<
   Record<string, never>,
   { ok: true; doctors: Doctor[] }
 >("listDoctors");
+
+export const bootstrapHospital = callable<
+  {
+    hospitalName: string;
+    uhidPrefix: string;
+    address?: string;
+    contactNumber?: string;
+  },
+  {
+    ok: true;
+    hospitalId: string;
+    hospital: {
+      id: string;
+      name: string;
+      uhid_prefix: string;
+      address?: string;
+      contact_number?: string;
+    };
+  }
+>("bootstrapHospital");
 
 // ────────────────────────────── USG functions ──────────────────────────────
 
@@ -137,3 +172,39 @@ export const getUsgDashboardStats = callable<
   Record<string, never>,
   { ok: true; stats: UsgDashboardStats }
 >("getUsgDashboardStats");
+
+export const abhaRequestOtp = callable<
+  {
+    scope: "abha-enrol" | "abha-login";
+    channel: "aadhaar" | "mobile" | "abha-number" | "abha-address";
+    value: string;
+  },
+  { ok: true; txnId: string; sentTo?: string }
+>("abhaRequestOtp");
+
+export const abhaVerifyOtp = callable<
+  {
+    scope: "abha-enrol" | "abha-login";
+    channel?: "aadhaar" | "mobile" | "abha-number" | "abha-address";
+    txnId: string;
+    otp: string;
+    mobile?: string;
+  },
+  {
+    ok: true;
+    profile?: AbhaProfile;
+    accounts?: AbhaAccount[];
+    token?: string;
+    txnId?: string;
+  }
+>("abhaVerifyOtp");
+
+export const abhaSelectAccount = callable<
+  { token: string },
+  { ok: true; profile: AbhaProfile }
+>("abhaSelectAccount");
+
+export const abhaScanQr = callable<
+  { qrPayload: string },
+  { ok: true; profile: AbhaProfile }
+>("abhaScanQr");
